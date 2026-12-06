@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Game;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class GameController extends Controller
 {
@@ -37,7 +38,9 @@ class GameController extends Controller
      */
     public function create()
     {
-        //
+        Gate::authorize('create-game');
+
+        return view('game_create');
     }
 
     /**
@@ -45,7 +48,19 @@ class GameController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        Gate::authorize('create-game');
+
+        $validated = $request->validate([
+            'white_name' => ['required', 'string', 'max:255'],
+            'black_name' => ['required', 'string', 'max:255'],
+            'start' => ['required', 'date'],
+            'winner' => ['required', 'string', 'max:255'],
+        ]);
+
+        Game::create($validated);
+
+        return redirect('/game')
+            ->with('success', 'Партия успешно добавлена.');
     }
 
     /**
@@ -53,8 +68,10 @@ class GameController extends Controller
      */
     public function show(string $id)
     {
+        $game = Game::with('moves')->findOrFail($id);
+
         return view('game', [
-            'game' => Game::findOrFail($id)
+            'game' => $game,
         ]);
     }
 
@@ -63,7 +80,13 @@ class GameController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        Gate::authorize('edit-game');
+
+        $game = Game::findOrFail($id);
+
+        return view('game_edit', [
+            'game' => $game,
+        ]);
     }
 
     /**
@@ -71,7 +94,21 @@ class GameController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        Gate::authorize('edit-game');
+
+        $game = Game::findOrFail($id);
+
+        $validated = $request->validate([
+            'white_name' => ['required', 'string', 'max:255'],
+            'black_name' => ['required', 'string', 'max:255'],
+            'start' => ['required', 'date'],
+            'winner' => ['required', 'string', 'max:255'],
+        ]);
+
+        $game->update($validated);
+
+        return redirect('/game')
+            ->with('success', 'Партия успешно обновлена.');
     }
 
     /**
@@ -79,6 +116,12 @@ class GameController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        Gate::authorize('delete-game');
+
+        $game = Game::findOrFail($id);
+        $game->delete();
+
+        return redirect('/game')
+            ->with('success', 'Партия успешно удалена.');
     }
 }

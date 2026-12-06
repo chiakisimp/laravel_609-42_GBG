@@ -11,6 +11,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Game extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'white_name',
+        'black_name',
+        'start',
+        'winner',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'start' => 'datetime',
+        ];
+    }
+
     public function moves(): HasMany
     {
         return $this->hasMany(Move::class);
