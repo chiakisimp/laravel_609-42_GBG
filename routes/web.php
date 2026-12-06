@@ -30,6 +30,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/game/{gameId}/move/{moveId}/update', [MoveController::class, 'update']);
 
     Route::post('/game/{gameId}/move/{moveId}/delete', [MoveController::class, 'destroy']);
+
+    Route::get('/profile', [UserController::class, 'profile'])
+        ->name('profile');
+
+    Route::post('/game/{id}/favorite', [UserController::class, 'toggleFavorite'])
+        ->name('game.favorite');
 });
 
 Route::get('/game', [GameController::class, 'index']);

@@ -13,7 +13,7 @@
         <div class="card-body">
 
             <p><strong>Дата начала:</strong>
-                {{ $game->start?->format('d.m.Y H:i') ?? 'Не указано'}}
+                {{ $game->start_time?->format('d.m.Y H:i') ?? 'Не указано'}}
             </p>
 
             <p><strong>Победитель:</strong> {{ $game->winner }}</p>
@@ -27,6 +27,25 @@
                     Добавить ход
                 </a>
             @endcan
+
+            @auth
+                <form
+                    method="POST"
+                    action="{{ route('game.favorite', $game->id) }}"
+                    class="mb-3"
+                >
+                    @csrf
+
+                    <button
+                        type="submit"
+                        class="btn {{ $isFavorite ? 'btn-outline-danger' : 'btn-warning' }}"
+                    >
+                        {{ $isFavorite
+                            ? '★ Убрать из избранного'
+                            : '☆ Добавить в избранное' }}
+                    </button>
+                </form>
+            @endauth
 
             @php
                 $whiteMoves = $game->moves
@@ -87,7 +106,7 @@
                                             @if($isAdmin)
                                                 <div class="d-flex justify-content-center gap-2 flex-wrap">
                                                     <a
-                                                        href="/game/{{ $game->id }}/move/{{ $move->id }}/edit?per_page={{ $perPage }}"
+                                                        href="/game/{{ $game->id }}/move/{{ $move->id }}/edit"
                                                         class="btn btn-sm btn-warning"
                                                     >
                                                         Изменить

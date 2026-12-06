@@ -27,9 +27,12 @@
             @endguest
 
             @auth
-                <span class="text-white">
+                <a
+                    href="{{ route('profile') }}"
+                    class="nav-link text-white"
+                >
                     {{ auth()->user()->name }}
-                </span>
+                </a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

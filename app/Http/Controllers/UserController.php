@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Game;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -63,5 +64,42 @@ class UserController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function profile()
+    {
+        $user = auth()->user();
+
+        $games = $user->games()
+            ->orderBy('start_time', 'desc')
+            ->paginate(10);
+
+        return view('user', compact('user', 'games'));
+    }
+
+    public function toggleFavorite(string $id)
+    {
+        $game = Game::findOrFail($id);
+        $user = auth()->user();
+
+        $isFavorite = $user->games()
+            ->where('games.id', $game->id)
+            ->exists();
+
+        if ($isFavorite) {
+            $user->games()->detach($game->id);
+
+            return back()->with(
+                'success',
+                'Партия удалена из избранного.'
+            );
+        }
+
+        $user->games()->syncWithoutDetaching([$game->id]);
+
+        return back()->with(
+            'success',
+            'Партия добавлена в избранное.'
+        );
     }
 }

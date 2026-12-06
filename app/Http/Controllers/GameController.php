@@ -81,7 +81,12 @@ class GameController extends Controller
 
         $squares = Square::all()->keyBy('id');
 
-        return view('game', compact('game', 'squares'));
+        $isFavorite = auth()->check()
+            && auth()->user()->games()
+                ->where('games.id', $game->id)
+                ->exists();
+
+        return view('game', compact('game', 'squares', 'isFavorite'));
     }
 
 
