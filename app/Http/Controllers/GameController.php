@@ -10,10 +10,25 @@ class GameController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $allowedPerPage = [5, 10, 15, 20];
+
+        $perPage = (int) $request->query('per_page', 5);
+
+        if (!in_array($perPage, $allowedPerPage, true)) {
+            $perPage = 5;
+        }
+
+        $games = Game::query()
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
+
         return view('games', [
-            'games' => Game::all()
+            'games' => $games,
+            'perPage' => $perPage,
+            'allowedPerPage' => $allowedPerPage,
         ]);
     }
 
@@ -39,7 +54,7 @@ class GameController extends Controller
     public function show(string $id)
     {
         return view('game', [
-            'game' => Game::all()->where('id', $id)->first()
+            'game' => Game::findOrFail($id)
         ]);
     }
 
