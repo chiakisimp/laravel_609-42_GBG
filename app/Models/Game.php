@@ -15,14 +15,14 @@ class Game extends Model
     protected $fillable = [
         'white_name',
         'black_name',
-        'start',
+        'start_time',
         'winner',
     ];
 
     protected function casts(): array
     {
         return [
-            'start' => 'datetime',
+            'start_time' => 'datetime',
         ];
     }
 

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('white_name');
             $table->string('black_name');
-            $table->timestamp('start');
+            $table->timestamp('start_time');
             $table->string('winner');
             $table->timestamps();
         });

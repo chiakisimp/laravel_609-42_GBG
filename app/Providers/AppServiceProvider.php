@@ -31,5 +31,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('delete-game', function ($user) {
             return $user->is_admin;
         });
+
+        Gate::define('manage-moves', function ($user)  {
+            return $user->is_admin;
+        });
     }
 }

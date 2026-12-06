@@ -1,46 +1,84 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>609-42</title>
-</head>
-<body>
-<h2>Добавить партию</h2>
 
-@if ($errors->any())
-    <ul>
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-@endif
+@extends('layouts.app')
 
-<form method="POST" action="/game">
-    @csrf
+@section('title', 'Добавление партии')
 
-    <label>Игрок за белых:</label>
-    <input type="text" name="white_name"
-           value="{{ old('white_name') }}" required>
-    <br><br>
+@section('content')
 
-    <label>Игрок за чёрных:</label>
-    <input type="text" name="black_name"
-           value="{{ old('black_name') }}" required>
-    <br><br>
+    <div class="card shadow-sm mx-auto" style="max-width: 650px;">
+        <div class="card-header bg-success text-white">
+            <h1 class="h4 mb-0">Добавление шахматной партии</h1>
+        </div>
 
-    <label>Дата и время начала:</label>
-    <input type="datetime-local" name="start"
-           value="{{ old('start') }}" required>
-    <br><br>
+        <div class="card-body">
 
-    <label>Победитель:</label>
-    <input type="text" name="winner"
-           value="{{ old('winner') }}" required>
-    <br><br>
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-    <button type="submit">Добавить партию</button>
-</form>
+            <form method="POST" action="/game">
+                @csrf
 
-<a href="/game">Назад к списку партий</a>
-</body>
-</html>
+                <div class="mb-3">
+                    <label class="form-label">Игрок за белых</label>
+                    <input type="text" name="white_name"
+                           class="form-control @error('white_name') is-invalid @enderror"
+                           value="{{ old('white_name') }}" required>
+                    @error('white_name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Игрок за чёрных</label>
+                    <input type="text" name="black_name"
+                           class="form-control @error('black_name') is-invalid @enderror"
+                           value="{{ old('black_name') }}" required>
+                    @error('black_name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Дата и время начала</label>
+                    <input type="datetime-local" name="start_time"
+                           class="form-control @error('start_time') is-invalid @enderror"
+                           value="{{ old('start_time') }}" required>
+                    @error('start_time')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Победитель</label>
+                    <input type="text" name="winner"
+                           class="form-control @error('winner') is-invalid @enderror"
+                           value="{{ old('winner') }}" required>
+                    @error('winner')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <input type="hidden" name="per_page" value="{{ request('per_page', 5) }}">
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        Добавить партию
+                    </button>
+
+                    <a href="{{ url('/game') }}?per_page={{ request('per_page', 5) }}" class="btn btn-secondary">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+@endsection

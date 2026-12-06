@@ -1,47 +1,75 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>609-42</title>
-</head>
-<body>
-<h2>Редактировать партию №{{ $game->id }}</h2>
+@extends('layouts.app')
 
-@if ($errors->any())
-    <ul>
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-@endif
+@section('title', 'Редактирование партии')
 
-<form method="POST" action="/game/update/{{ $game->id }}">
-    @csrf
+@section('content')
 
-    <label>Игрок за белых:</label>
-    <input type="text" name="white_name"
-           value="{{ old('white_name', $game->white_name) }}" required>
-    <br><br>
+    <div class="card shadow-sm mx-auto" style="max-width: 650px;">
+        <div class="card-header bg-warning">
+            <h1 class="h4 mb-0">Редактирование партии</h1>
+        </div>
 
-    <label>Игрок за чёрных:</label>
-    <input type="text" name="black_name"
-           value="{{ old('black_name', $game->black_name) }}" required>
-    <br><br>
+        <div class="card-body">
 
-    <label>Дата и время начала:</label>
-    <input type="datetime-local" name="start"
-           value="{{ old('start', $game->start->format('Y-m-d\TH:i')) }}"
-           required>
-    <br><br>
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-    <label>Победитель:</label>
-    <input type="text" name="winner"
-           value="{{ old('winner', $game->winner) }}" required>
-    <br><br>
+            <form method="POST" action="/game/update/{{ $game->id }}">
+                @csrf
 
-    <button type="submit">Сохранить изменения</button>
-</form>
+                <div class="mb-3">
+                    <label class="form-label">Игрок за белых</label>
+                    <input type="text" name="white_name"
+                           class="form-control"
+                           value="{{ old('white_name', $game->white_name) }}"
+                           required>
+                </div>
 
-<a href="/game">Назад к списку партий</a>
-</body>
-</html>
+                <div class="mb-3">
+                    <label class="form-label">Игрок за чёрных</label>
+                    <input type="text" name="black_name"
+                           class="form-control"
+                           value="{{ old('black_name', $game->black_name) }}"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Дата и время начала</label>
+                    <input type="datetime-local" name="start_time"
+                           class="form-control"
+                           value="{{ old('start_time', $game->start_time->format('Y-m-d\TH:i')) }}"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Победитель</label>
+                    <input type="text" name="winner"
+                           class="form-control"
+                           value="{{ old('winner', $game->winner) }}"
+                           required>
+                </div>
+
+                <input type="hidden" name="perPage" value="{{ request('perPage', 5) }}">
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-warning">
+                        Сохранить изменения
+                    </button>
+
+                    <a href="{{ url('/game') }}?per_page={{ request('per_page', 5) }}" class="btn btn-secondary">
+                        Отмена
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+@endsection

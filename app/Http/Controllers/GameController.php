@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Models\Square;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -22,7 +23,7 @@ class GameController extends Controller
         }
 
         $games = Game::query()
-            ->orderBy('id')
+            ->orderBy('start_time', 'desc')
             ->paginate($perPage)
             ->withQueryString();
 
@@ -53,27 +54,36 @@ class GameController extends Controller
         $validated = $request->validate([
             'white_name' => ['required', 'string', 'max:255'],
             'black_name' => ['required', 'string', 'max:255'],
-            'start' => ['required', 'date'],
+            'start_time' => ['required', 'date'],
             'winner' => ['required', 'string', 'max:255'],
         ]);
 
         Game::create($validated);
 
-        return redirect('/game')
+        $perPage = $request->input('per_page', 5);
+
+        return redirect('/game?per_page=' . $perPage)
             ->with('success', 'Партия успешно добавлена.');
     }
 
     /**
      * Display the specified resource.
      */
+
     public function show(string $id)
     {
-        $game = Game::with('moves')->findOrFail($id);
+        $game = Game::with([
+            'moves' => function ($query) {
+                $query->orderBy('time_since_start')
+                    ->orderBy('id');
+            }
+        ])->findOrFail($id);
 
-        return view('game', [
-            'game' => $game,
-        ]);
+        $squares = Square::all()->keyBy('id');
+
+        return view('game', compact('game', 'squares'));
     }
+
 
     /**
      * Show the form for editing the specified resource.
@@ -101,27 +111,31 @@ class GameController extends Controller
         $validated = $request->validate([
             'white_name' => ['required', 'string', 'max:255'],
             'black_name' => ['required', 'string', 'max:255'],
-            'start' => ['required', 'date'],
+            'start_time' => ['required', 'date'],
             'winner' => ['required', 'string', 'max:255'],
         ]);
 
         $game->update($validated);
 
-        return redirect('/game')
+        $perPage = $request->input('per_page', 5);
+
+        return redirect('/game?per_page=' . $perPage)
             ->with('success', 'Партия успешно обновлена.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         Gate::authorize('delete-game');
 
         $game = Game::findOrFail($id);
         $game->delete();
 
-        return redirect('/game')
+        $perPage = $request->input('per_page', 5);
+
+        return redirect('/game?per_page=' . $perPage)
             ->with('success', 'Партия успешно удалена.');
     }
 }

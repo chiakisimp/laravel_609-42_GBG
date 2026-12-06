@@ -1,119 +1,85 @@
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>609-42</title>
 
-    <style>
-        .is-invalid {
-            color: red;
-        }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
 
-<h2>Редактирование шахматного хода</h2>
+@section('content')
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-warning text-white py-3">
+                        <h4 class="mb-0">Редактирование хода</h4>
+                    </div>
 
-<form method="POST" action="/move/update/{{ $move->id }}">
-    @csrf
+                    <div class="card-body p-4">
+                        <form method="POST" action="/game/{{ $game->id }}/move/{{ $move->id }}/update">
+                            @csrf
 
-    <label>Шахматная партия:</label>
-    <select name="game_id">
-        <option value="">Выберите партию</option>
+                            @include('moves._chessboard')
 
-        @foreach($games as $game)
-            <option value="{{ $game->id }}"
-                {{ old('game_id', $move->game_id) == $game->id ? 'selected' : '' }}>
-                {{ $game->white_name }} VS {{ $game->black_name }}
-            </option>
-        @endforeach
-    </select>
+                            <div class="mb-3">
+                                <label for="color" class="form-label">
+                                    Цвет игрока
+                                </label>
 
-    @error('game_id')
-    <div class="is-invalid">{{ $message }}</div>
-    @enderror
+                                <select
+                                    name="color"
+                                    id="color"
+                                    class="form-select @error('color') is-invalid @enderror"
+                                    required
+                                >
+                                    <option
+                                        value="1"
+                                        @selected((string) old('color', (int) $move->color) === '1')
+                                    >
+                                        Белые
+                                    </option>
 
-    <br><br>
+                                    <option
+                                        value="0"
+                                        @selected((string) old('color', (int) $move->color) === '0')
+                                    >
+                                        Чёрные
+                                    </option>
+                                </select>
 
-    <label>Начальная клетка:</label>
-    <select name="src_square_id">
-        <option value="">Выберите клетку</option>
+                                @error('color')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-        @foreach($squares as $square)
-            <option value="{{ $square->id }}"
-                {{ old('src_square_id', $move->src_square_id) == $square->id ? 'selected' : '' }}>
-                {{ trim($square->letter) . $square->digit }}
-            </option>
-        @endforeach
-    </select>
+                            <div class="mb-4">
+                                <label for="time_since_start" class="form-label">
+                                    Время от начала партии (секунды)
+                                </label>
 
-    @error('src_square_id')
-    <div class="is-invalid">{{ $message }}</div>
-    @enderror
+                                <input
+                                    type="number"
+                                    name="time_since_start"
+                                    id="time_since_start"
+                                    class="form-control @error('time_since_start') is-invalid @enderror"
+                                    value="{{ old('time_since_start', $move->time_since_start) }}"
+                                    min="0"
+                                    required
+                                >
 
-    <br><br>
+                                @error('time_since_start')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-    <label>Конечная клетка:</label>
-    <select name="dst_square_id">
-        <option value="">Выберите клетку</option>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-warning">
+                                    Сохранить изменения
+                                </button>
 
-        @foreach($squares as $square)
-            <option value="{{ $square->id }}"
-                {{ old('dst_square_id', $move->dst_square_id) == $square->id ? 'selected' : '' }}>
-                {{ trim($square->letter) . $square->digit }}
-            </option>
-        @endforeach
-    </select>
-
-    @error('dst_square_id')
-    <div class="is-invalid">{{ $message }}</div>
-    @enderror
-
-    <br><br>
-
-    <label>Время с начала партии (секунды):</label>
-
-    <input
-        type="number"
-        name="time_since_start"
-        min="0"
-        value="{{ old('time_since_start', $move->time_since_start) }}"
-    >
-
-    @error('time_since_start')
-    <div class="is-invalid">{{ $message }}</div>
-    @enderror
-
-    <br><br>
-
-    <label>Цвет фигур:</label>
-
-    <select name="color">
-        <option value="">Выберите цвет</option>
-
-        <option value="1"
-            {{ old('color', (string)(int)$move->color) === '1' ? 'selected' : '' }}>
-            Белые
-        </option>
-
-        <option value="0"
-            {{ old('color', (string)(int)$move->color) === '0' ? 'selected' : '' }}>
-            Чёрные
-        </option>
-    </select>
-
-    @error('color')
-    <div class="is-invalid">{{ $message }}</div>
-    @enderror
-
-    <br><br>
-
-    <input type="submit" value="Сохранить">
-
-</form>
-
-<br>
-<a href="/move">Назад к списку ходов</a>
-
-</body>
-</html>
+                                <a href="/game/{{ $game->id }}" class="btn btn-secondary">
+                                    Отмена
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

@@ -1,103 +1,114 @@
 
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>609-42</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-@guest
-    <a href="{{ route('login') }}" class="btn btn-primary">
-        Войти
-    </a>
-@endguest
+@extends('layouts.app')
 
-@auth
-    <span>Вы вошли как: {{ auth()->user()->name }}</span>
+@section('title', 'Список шахматных партий')
 
-    <form method="POST" action="/logout" style="display: inline;">
-        @csrf
-        <button type="submit" class="btn btn-danger">
-            Выйти
-        </button>
-    </form>
-@endauth
+@section('content')
 
-<h2>Список шахматных партий</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">Список шахматных партий</h1>
 
-@auth
-    @if (auth()->user()->is_admin)
-        <a href="/game/create">Добавить партию</a>
-    @endif
-@endauth
+        @can('create-game')
+            <a href="/game/create?per_page={{ $perPage }}" class="btn btn-success">
+                Добавить партию
+            </a>
+        @endcan
+    </div>
 
-@if (session('success'))
-    <p>{{ session('success') }}</p>
-@endif
+    <div class="card shadow-sm">
+        <div class="card-body">
 
-<form method="GET" action="{{ url('/game') }}">
-    <label for="per_page">Количество партий на странице:</label>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Игрок за белых</th>
+                        <th>Игрок за чёрных</th>
+                        <th>Дата начала</th>
+                        <th>Победитель</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
 
-    <select name="per_page" id="per_page">
-        @foreach($allowedPerPage as $option)
-            <option value="{{ $option }}"
-                {{ (int) $perPage === $option ? 'selected' : '' }}>
-                {{ $option }}
-            </option>
-        @endforeach
-    </select>
+                    <tbody>
+                    @forelse($games as $game)
+                        <tr>
+                            <td>{{ $game->white_name }}</td>
+                            <td>{{ $game->black_name }}</td>
+                            <td>{{ $game->start_time?->format('d.m.Y H:i') ?? 'Не указано' }}</td>
+                            <td>{{ $game->winner }}</td>
 
-    <button type="submit">Применить</button>
-</form>
+                            <td>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a href="/game/{{ $game->id }}?per_page={{ $perPage }}"
+                                       class="btn btn-info btn-sm">
+                                        Просмотр
+                                    </a>
 
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Белые</th>
-        <th>Чёрные</th>
-        <th>Действия</th>
-    </tr>
-    </thead>
+                                    @can('edit-game')
+                                        <a href="/game/edit/{{ $game->id }}?per_page={{ $perPage }}"
+                                           class="btn btn-warning btn-sm">
+                                            Изменить
+                                        </a>
+                                    @endcan
 
-    <tbody>
-    @forelse($games as $game)
-        <tr>
-            <td>{{ $game->id }}</td>
-            <td>{{ $game->white_name }}</td>
-            <td>{{ $game->black_name }}</td>
-            <td>
-                <a href="/game/{{ $game->id }}">Просмотр</a>
+                                    @can('delete-game')
+                                        <form method="POST"
+                                              action="/game/delete/{{ $game->id }}"
+                                              onsubmit="return confirm('Удалить эту партию?')">
+                                            @csrf
+                                            <input type="hidden" name="per_page" value="{{ $perPage }}">
 
-                @auth
-                    @if (auth()->user()->is_admin)
-                        <a href="/game/edit/{{ $game->id }}">Редактировать</a>
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Удалить
+                                            </button>
+                                        </form>
+                                    @endcan
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                Партий пока нет.
+                            </td>
+                        </tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
 
-                        <form method="POST"
-                              action="/game/delete/{{ $game->id }}"
-                              style="display:inline;">
-                            @csrf
-                            <button type="submit"
-                                    onclick="return confirm('Удалить эту партию?')">
-                                Удалить
-                            </button>
-                        </form>
-                    @endif
-                @endauth
-            </td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="3">Партий пока нет.</td>
-        </tr>
-    @endforelse
-    </tbody>
-</table>
+            <form method="GET" action="/game" class="row g-2 mb-3">
+                <div class="col-auto">
+                    <label for="per_page" class="col-form-label">
+                        Записей на странице:
+                    </label>
+                </div>
 
-<div class="mt-3">
-    {{ $games->onEachSide(1)->links('pagination::bootstrap-5') }}
-</div>
-</body>
-</html>
+                <div class="col-auto">
+                    <select name="per_page" id="per_page" class="form-select">
+                        @foreach($allowedPerPage as $option)
+                            <option value="{{ $option }}"
+                                {{ (int)$perPage === $option ? 'selected' : '' }}>
+                                {{ $option }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-auto">
+                    <button class="btn btn-primary" type="submit">
+                        Применить
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-3">
+                {{ $games->onEachSide(1)->links('pagination::bootstrap-5') }}
+            </div>
+
+        </div>
+    </div>
+
+@endsection

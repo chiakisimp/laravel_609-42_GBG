@@ -4,6 +4,7 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\MoveController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,8 +13,6 @@ Route::get('/', function () {
 Route::get('/hello', function () {
     return view('hello', ['title' => 'Hello World!']);
 });
-
-
 
 Route::middleware('auth')->group(function () {
     Route::get('/game/create', [GameController::class, 'create']);
@@ -24,13 +23,13 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/game/delete/{id}', [GameController::class, 'destroy']);
 
-    Route::get('/move/create', [MoveController::class, 'create']);
-    Route::post('/move', [MoveController::class, 'store']);
+    Route::get('/game/{gameId}/move/create', [MoveController::class, 'create']);
+    Route::post('/game/{gameId}/move', [MoveController::class, 'store']);
 
-    Route::get('/move/edit/{id}', [MoveController::class, 'edit']);
-    Route::post('/move/update/{id}', [MoveController::class, 'update']);
+    Route::get('/game/{gameId}/move/{moveId}/edit', [MoveController::class, 'edit']);
+    Route::post('/game/{gameId}/move/{moveId}/update', [MoveController::class, 'update']);
 
-    Route::post('/move/delete/{id}', [MoveController::class, 'destroy']);
+    Route::post('/game/{gameId}/move/{moveId}/delete', [MoveController::class, 'destroy']);
 });
 
 Route::get('/game', [GameController::class, 'index']);
@@ -43,6 +42,14 @@ Route::get('/login', [LoginController::class, 'login'])
 
 Route::post('/login', [LoginController::class, 'authenticate'])
     ->name('login.authenticate');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'create'])
+        ->name('register');
+
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->name('register.store');
+});
 
 Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')

@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Move extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'game_id',
+        'src_square_id',
+        'dst_square_id',
+        'color',
+        'time_since_start',
+    ];
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
